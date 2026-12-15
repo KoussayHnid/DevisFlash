@@ -11,78 +11,43 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: devisflash_app/package-lock.json
-
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
+      - name: Generate the Flutter iOS project
+        working-directory: devisflash_app
+        run: flutter create --platforms=ios --org com.devisflash .
+
       - name: Install Flutter dependencies
         working-directory: devisflash_app
         run: flutter pub get
 
-      - name: Build Flutter web
+      - name: Build unsigned iOS app
         working-directory: devisflash_app
-        run: flutter build web --release --no-web-resources-cdn
-
-      - name: Install Capacitor dependencies
-        working-directory: devisflash_app
-        run: npm ci
-
-      - name: Sync Capacitor iOS project
-        working-directory: devisflash_app
-        run: npx cap sync ios
-
-      - name: Install CocoaPods
-        working-directory: devisflash_app/ios/App
-        run: pod install --repo-update
-
-      - name: Build unsigned app archive
-        working-directory: devisflash_app
-        run: |
-          set -euo pipefail
-          xcodebuild \
-            -workspace ios/App/App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath build/DevisFlash.xcarchive \
-            -sdk iphoneos \
-            archive \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            SKIP_INSTALL=NO \
-            BUILD_LIBRARIES_FOR_DISTRIBUTION=YES
+        run: flutter build ios --release --no-codesign
 
       - name: Package unsigned IPA
         working-directory: devisflash_app
         run: |
           set -euo pipefail
-          rm -rf build/ipa build/Payload
-          mkdir -p build/Payload build/ipa
-          APP_PATH="$(find build/DevisFlash.xcarchive/Products/Applications -name '*.app' -print -quit)"
-          test -n "$APP_PATH"
-          cp -R "$APP_PATH" build/Payload/
-          cd build
-          ditto -c -k --sequesterRsrc --keepParent Payload ipa/DevisFlash.ipa
+          rm -rf Payload DevisFlash-unsigned.ipa
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload DevisFlash-unsigned.ipa
+          test -s DevisFlash-unsigned.ipa
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
           name: DevisFlash-unsigned-ipa
-          path: devisflash_app/build/ipa/DevisFlash.ipa
+          path: devisflash_app/DevisFlash-unsigned.ipa
           if-no-files-found: error
