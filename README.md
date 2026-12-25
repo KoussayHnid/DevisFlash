@@ -1,39 +1,40 @@
 # DevisFlash
 
-DevisFlash est un MVP mobile pour créer et partager des devis avec un lien public de signature.
+DevisFlash is a mobile MVP for creating and sharing quotes with a public signing link.
 
-## Captures d’écran
+## Screenshots
 
-| Connexion | Tableau de bord |
+| Sign in | Dashboard |
 | --- | --- |
-| <img src="docs/images/connexion.png" alt="Écran de connexion DevisFlash" width="220"> | <img src="docs/images/tableau-de-bord.png" alt="Tableau de bord des devis" width="220"> |
+| <img src="docs/images/connexion.png" alt="DevisFlash sign-in screen" width="220"> | <img src="docs/images/tableau-de-bord.png" alt="Quotes dashboard" width="220"> |
 
-| Création d’un devis | Catalogue de prestations |
+| Create a quote | Service catalog |
 | --- | --- |
-| <img src="docs/images/creation-devis.png" alt="Écran de création d’un devis" width="220"> | <img src="docs/images/catalogue.png" alt="Catalogue des prestations" width="220"> |
+| <img src="docs/images/creation-devis.png" alt="Create a quote screen" width="220"> | <img src="docs/images/catalogue.png" alt="Service catalog" width="220"> |
 
-| Gestion des clients |
+| Manage clients |
 | --- |
-| <img src="docs/images/clients.png" alt="Liste et formulaire d’ajout d’un client" width="220"> |
+| <img src="docs/images/clients.png" alt="Client list and add-client form" width="220"> |
 
-## API .NET
+## .NET API
 
-Depuis `DevisFlash.Api` :
+From the `DevisFlash.Api` directory:
 
 ```powershell
 dotnet restore
 dotnet build
 dotnet run
 ```
-L'API écoute sur `http://localhost:5000` (et sur l'interface réseau pour l'émulateur Android). SQLite crée `devisflash.db` au premier démarrage et insère des clients et prestations de démonstration.
 
-Routes principales : `/api/clients`, `/api/serviceitems`, `/api/quotes`, `/api/quotes/summary` et `/q/{token}`.
+The API listens on `http://localhost:5000` and on the network interface for Android emulators. On first startup, SQLite creates `devisflash.db` and inserts sample clients and services.
 
-L'API utilise des jetons JWT. Le compte de démonstration local est `demo@devisflash.app` / `Demo1234!`. La clé définie dans `appsettings.json` est réservée au développement local ; remplacez-la avec la variable `Jwt__Key` avant tout déploiement.
+Main routes: `/api/clients`, `/api/serviceitems`, `/api/quotes`, `/api/quotes/summary`, and `/q/{token}`.
 
-## Application Flutter
+The API uses JWTs. The local demo account is `demo@devisflash.app` / `Demo1234!`. The key in `appsettings.json` is for local development only; set the `Jwt__Key` environment variable before deploying.
 
-Depuis `devisflash_app` :
+## Flutter app
+
+From the `devisflash_app` directory:
 
 ```powershell
 flutter pub get
@@ -41,13 +42,12 @@ flutter analyze
 flutter run
 ```
 
-L'émulateur Android utilise par défaut `http://10.0.2.2:5000`. Pour cibler l'API depuis un appareil physique ou un autre environnement, configurez l'URL à la compilation :
+The Android emulator uses `http://10.0.2.2:5000` by default. To connect to the API from a physical device or another environment, set the API URL at build time:
 
 ```powershell
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5000
 ```
 
-Le backend et le téléphone doivent être accessibles sur le même réseau. La politique CORS de développement autorise localhost, la boucle locale et l'émulateur Android.
+Replace `192.168.1.10` with the IP address of the machine running the API. The backend and device must be reachable on the same network. The development CORS policy allows localhost, loopback addresses, and the Android emulator.
 
-Connectez-vous avec votre compte ou utilisez le compte de démonstration local affiché sur l'écran de connexion. L'inscription crée un espace artisan séparé avec ses propres clients, services et devis.
-#
+Sign in with your account or use the local demo account shown on the sign-in screen. Registration creates a separate workspace with its own clients, services, and quotes.
