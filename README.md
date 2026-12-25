@@ -2,6 +2,20 @@
 
 DevisFlash est un MVP mobile pour créer et partager des devis avec un lien public de signature.
 
+## Captures d’écran
+
+| Connexion | Tableau de bord |
+| --- | --- |
+| <img src="docs/images/connexion.png" alt="Écran de connexion DevisFlash" width="220"> | <img src="docs/images/tableau-de-bord.png" alt="Tableau de bord des devis" width="220"> |
+
+| Création d’un devis | Catalogue de prestations |
+| --- | --- |
+| <img src="docs/images/creation-devis.png" alt="Écran de création d’un devis" width="220"> | <img src="docs/images/catalogue.png" alt="Catalogue des prestations" width="220"> |
+
+| Gestion des clients |
+| --- |
+| <img src="docs/images/clients.png" alt="Liste et formulaire d’ajout d’un client" width="220"> |
+
 ## API .NET
 
 Depuis `DevisFlash.Api` :
